@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Rapport Solaire &mdash; Hauts-de-France</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f7f6f3;--surface:#fff;--s2:#f0ede8;--s3:#e8e4de;
+  --bd:#e0dcd5;--tx:#1a1916;--tx2:#6b6860;--tx3:#9c9a95;
+  --blue:#2563eb;--blue-bg:#eff6ff;--blue-lt:#93c5fd;
+  --green:#16a34a;--green-bg:#f0fdf4;--green-lt:#86efac;
+  --amber:#d97706;--amber-bg:#fffbeb;--amber-lt:#fcd34d;
+  --purple:#7c3aed;--purple-bg:#f5f3ff;--purple-lt:#c4b5fd;
+  --teal:#0f766e;--teal-bg:#f0fdfa;
+  --red:#dc2626;--red-bg:#fef2f2;--red-lt:#fca5a5;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.6;}
+.page{max-width:980px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+.header{background:var(--surface);border:1px solid var(--bd);border-radius:16px;padding:2rem 2.5rem;margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;}
+.htitle{font-size:22px;font-weight:500;margin-bottom:4px;}
+.hsub{font-size:13px;color:var(--tx2);}
+.badges{display:flex;gap:8px;flex-wrap:wrap;}
+.badge{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+.b-blue{background:var(--blue-bg);color:var(--blue);}
+.b-green{background:var(--green-bg);color:var(--green);}
+.b-gray{background:var(--s2);color:var(--tx2);}
+.b-amber{background:var(--amber-bg);color:var(--amber);}
+.section{background:var(--surface);border:1px solid var(--bd);border-radius:16px;padding:1.75rem 2rem;margin-bottom:1.5rem;}
+.stitle{font-size:12px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:1.25rem;}
+.alert{border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.5;margin-bottom:1rem;border-left:3px solid;}
+.al-amber{background:var(--amber-bg);border-color:var(--amber);color:#78350f;}
+.al-blue{background:var(--blue-bg);border-color:var(--blue);color:#1e3a8a;}
+.al-green{background:var(--green-bg);border-color:var(--green);color:#14532d;}
+
+/* Scenario tabs */
+.scenario-tabs{display:flex;gap:8px;margin-bottom:1.5rem;}
+.tab{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:2px solid var(--bd);background:var(--s2);color:var(--tx2);transition:all .15s;}
+.tab.active-a{border-color:var(--amber);background:var(--amber-bg);color:#92400e;}
+.tab.active-b{border-color:var(--green);background:var(--green-bg);color:#14532d;}
+
+/* Scenario cards */
+.scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+@media(max-width:640px){.scenario-grid{grid-template-columns:1fr;}}
+.sc-card{border:2px solid var(--bd);border-radius:12px;padding:1.25rem;}
+.sc-card.sc-a{border-color:var(--amber-lt);background:var(--amber-bg);}
+.sc-card.sc-b{border-color:var(--green-lt);background:var(--green-bg);}
+.sc-label{font-size:11px;font-weight:500;margin-bottom:6px;}
+.sc-card.sc-a .sc-label{color:var(--amber);}
+.sc-card.sc-b .sc-label{color:var(--green);}
+.sc-title{font-size:15px;font-weight:500;margin-bottom:6px;}
+.sc-desc{font-size:12px;color:var(--tx2);line-height:1.5;}
+.sc-charges{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.charge-pill{font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(0,0,0,.07);}
+
+/* Config */
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+@media(max-width:680px){.config-grid{grid-template-columns:1fr;}}
+.config-col-title{font-size:13px;font-weight:500;margin-bottom:1rem;color:var(--tx2);}
+.slider-block{margin-bottom:1rem;}
+.slider-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.slider-label{font-size:13px;color:var(--tx);}
+.slider-val{font-size:15px;font-weight:500;}
+.slider-val.sso{color:var(--green);}
+.slider-val.hp{color:#b45309;}
+.slider-val.hc{color:var(--blue);}
+.slider-val.abo{color:var(--tx2);}
+input[type=range]{width:100%;accent-color:var(--blue);}
+input[type=range].sso{accent-color:var(--green);}
+input[type=range].hp{accent-color:#b45309;}
+input[type=range].hc{accent-color:var(--blue);}
+.slider-sub{font-size:11px;color:var(--tx3);margin-top:2px;}
+.config-summary{background:var(--s2);border-radius:12px;padding:1rem 1.25rem;margin-top:1rem;}
+.cs-row{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid var(--bd);}
+.cs-row:last-child{border-bottom:none;font-weight:500;}
+
+/* Results side by side */
+.results-split{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem;}
+@media(max-width:640px){.results-split{grid-template-columns:1fr;}}
+.res-block{border-radius:12px;padding:1rem 1.25rem;}
+.res-block.res-a{background:var(--amber-bg);border:1px solid var(--amber-lt);}
+.res-block.res-b{background:var(--green-bg);border:1px solid var(--green-lt);}
+.res-block-title{font-size:11px;font-weight:500;margin-bottom:10px;}
+.res-block.res-a .res-block-title{color:var(--amber);}
+.res-block.res-b .res-block-title{color:var(--green);}
+.mcard-sm{background:rgba(255,255,255,.6);border-radius:8px;padding:9px 12px;margin-bottom:6px;}
+.mcard-sm:last-child{margin-bottom:0;}
+.mlabel{font-size:11px;color:var(--tx2);margin-bottom:2px;}
+.mval{font-size:18px;font-weight:500;}
+.munit{font-size:11px;font-weight:400;color:var(--tx2);}
+
+/* Gain badge */
+.gain-badge{display:inline-block;font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-lt);margin-left:6px;vertical-align:middle;}
+
+/* Chart */
+.chart-tabs{display:flex;gap:6px;margin-bottom:10px;}
+.ctab{font-size:12px;padding:4px 12px;border-radius:6px;cursor:pointer;border:1px solid var(--bd);background:var(--s2);color:var(--tx2);}
+.ctab.active-a{border-color:var(--amber);background:var(--amber-bg);color:#92400e;}
+.ctab.active-b{border-color:var(--green);background:var(--green-bg);color:#14532d;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;}
+.li{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tx2);}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.cwrap{position:relative;width:100%;}
+
+/* Presets */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead tr{border-bottom:2px solid var(--bd);}
+tbody tr{border-bottom:1px solid var(--bd);cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:var(--s2);}
+th{text-align:right;padding:8px 8px;font-weight:500;color:var(--tx2);font-size:11px;}
+th:first-child{text-align:left;}
+td{text-align:right;padding:8px 8px;}
+td:first-child{text-align:left;font-weight:500;}
+td:nth-child(2){text-align:center;}
+.tb{font-size:11px;padding:2px 7px;border-radius:20px;font-weight:500;}
+.tb-sso{background:var(--green-bg);color:var(--green);}
+.td-a{color:var(--amber);font-weight:500;}
+.td-b{color:var(--green);font-weight:500;}
+
+.footer{text-align:center;font-size:12px;color:var(--tx3);margin-top:2rem;}
+hr{border:none;border-top:1px solid var(--bd);margin:1.5rem 0;}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="header">
+  <div>
+    <div class="htitle">Etude solaire &mdash; Hauts-de-France</div>
+    <div class="hsub">Simulateur interactif &middot; 2 sc&eacute;narios &middot; Juin 2026</div>
+  </div>
+  <div class="badges">
+    <span class="badge b-gray">Hauts-de-France</span>
+    <span class="badge b-blue">Conso : 8 493 kWh/an</span>
+    <span class="badge b-green">SSO 213&deg; &middot; 40&deg;</span>
+    <span class="badge b-amber">Sans revente &bull; HC/HP</span>
+  </div>
+</div>
+
+<!-- SCENARIO EXPLANATION -->
+<div class="section">
+  <div class="stitle">Deux sc&eacute;narios d&rsquo;autoconsommation</div>
+  <div class="scenario-grid">
+    <div class="sc-card sc-a">
+      <div class="sc-label">&#9888; SC&Eacute;NARIO A &mdash; Sans pilotage</div>
+      <div class="sc-title">Utilisation spontan&eacute;e</div>
+      <div class="sc-desc">Pas de changement d&rsquo;habitudes. Le chauffage, le four et le s&egrave;che-linge tournent principalement le soir et en hiver, quand le solaire produit peu.</div>
+      <div class="sc-charges">
+        <span class="charge-pill">Chauffe-eau 🌙 nuit HC</span>
+        <span class="charge-pill">Lave-linge 🌙 soir</span>
+        <span class="charge-pill">S&egrave;che-linge 🌙 soir</span>
+        <span class="charge-pill">Chauffage &eacute;l. 🌙 continu</span>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:#92400e;font-weight:500;">Taux d&rsquo;autoconsommation estim&eacute; : <strong>25&ndash;30 %</strong></div>
+    </div>
+    <div class="sc-card sc-b">
+      <div class="sc-label">&#10003; SC&Eacute;NARIO B &mdash; Avec pilotage</div>
+      <div class="sc-title">Charges d&eacute;cal&eacute;es sur le solaire</div>
+      <div class="sc-desc">Chauffe-eau programm&eacute; 12h&ndash;15h, lave-linge et s&egrave;che-linge lanc&eacute;s en journ&eacute;e, four du midi utilis&eacute; en priorit&eacute; quand le soleil est l&agrave;.</div>
+      <div class="sc-charges">
+        <span class="charge-pill">Chauffe-eau ☀️ 12h&ndash;15h</span>
+        <span class="charge-pill">Lave-linge ☀️ midi</span>
+        <span class="charge-pill">S&egrave;che-linge ☀️ apr&egrave;s-midi</span>
+        <span class="charge-pill">Four ☀️ en journ&eacute;e</span>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:#14532d;font-weight:500;">Taux d&rsquo;autoconsommation estim&eacute; : <strong>40&ndash;45 %</strong></div>
+    </div>
+  </div>
+  <div class="alert al-blue" style="margin-bottom:0;">
+    <strong>Note sur les coefficients :</strong> Ces taux sont estim&eacute;s pour un profil avec chauffage &eacute;lectrique (conso hivernale forte) et orientation SSO 213&deg;. Le pilotage du chauffe-eau seul repr&eacute;sente +800 &agrave; +1 000 kWh/an d&rsquo;autoconsommation suppl&eacute;mentaire.
+  </div>
+</div>
+
+<!-- CONFIGURATOR -->
+<div class="section">
+  <div class="stitle">Configurateur</div>
+  <div class="config-grid">
+    <div>
+      <div class="config-col-title">Nombre de panneaux (500 Wc &mdash; SSO 213&deg;/40&deg;)</div>
+      <div class="slider-block">
+        <div class="slider-header">
+          <span class="slider-label">Panneaux SSO</span>
+          <span class="slider-val sso" id="vSSO">12</span>
+        </div>
+        <input type="range" class="sso" id="sSSO" min="4" max="24" step="2" value="12">
+        <div class="slider-sub">12 panneaux = 6 kWc &mdash; donn&eacute;es Autocalsol 2020</div>
+      </div>
+      <div class="config-summary" id="configSummary"></div>
+    </div>
+    <div>
+      <div class="config-col-title">Tarifs &eacute;lectricit&eacute; (HC/HP)</div>
+      <div class="slider-block">
+        <div class="slider-header">
+          <span class="slider-label">Tarif HP (€/kWh)</span>
+          <span class="slider-val hp" id="vHP">0,27 €</span>
+        </div>
+        <input type="range" class="hp" id="sHP" min="0.15" max="0.40" step="0.01" value="0.27">
+        <div class="slider-sub">Production solaire se substitue au HP</div>
+      </div>
+      <div class="slider-block">
+        <div class="slider-header">
+          <span class="slider-label">Tarif HC (€/kWh)</span>
+          <span class="slider-val hc" id="vHC">0,17 €</span>
+        </div>
+        <input type="range" class="hc" id="sHC" min="0.08" max="0.25" step="0.01" value="0.17">
+      </div>
+      <div class="slider-block">
+        <div class="slider-header">
+          <span class="slider-label">Abonnement (€/an)</span>
+          <span class="slider-val abo" id="vABO">180 €</span>
+        </div>
+        <input type="range" id="sABO" min="80" max="500" step="10" value="180">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS SIDE BY SIDE -->
+<div class="section">
+  <div class="stitle">R&eacute;sultats compar&eacute;s &mdash; <span id="resultTitle">12 panneaux (6 kWc)</span></div>
+  <div class="results-split">
+    <div class="res-block res-a">
+      <div class="res-block-title">&#9888; SC&Eacute;NARIO A &mdash; Sans pilotage</div>
+      <div class="mcard-sm"><div class="mlabel">Autoconsommation</div><div class="mval" id="autoA">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Surplus r&eacute;seau (offert)</div><div class="mval" id="surplusA">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Autosuffisance</div><div class="mval" id="suffA">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Economie annuelle</div><div class="mval" id="ecoA">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Facture avec solaire</div><div class="mval" id="factA">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Retour sur investissement</div><div class="mval" id="roiA">—</div></div>
+    </div>
+    <div class="res-block res-b">
+      <div class="res-block-title">&#10003; SC&Eacute;NARIO B &mdash; Avec pilotage</div>
+      <div class="mcard-sm"><div class="mlabel">Autoconsommation</div><div class="mval" id="autoB">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Surplus r&eacute;seau (offert)</div><div class="mval" id="surplusB">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Autosuffisance</div><div class="mval" id="suffB">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Economie annuelle</div><div class="mval" id="ecoB">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Facture avec solaire</div><div class="mval" id="factB">—</div></div>
+      <div class="mcard-sm"><div class="mlabel">Retour sur investissement</div><div class="mval" id="roiB">—</div></div>
+    </div>
+  </div>
+  <div style="font-size:13px;color:var(--tx2);margin-bottom:12px;">
+    Gain du pilotage : <span id="gainLabel" style="font-weight:500;color:var(--green);">—</span> kWh/an suppl&eacute;mentaires autoconsomm&eacute;s, soit <span id="gainEco" style="font-weight:500;color:var(--green);">—</span> €/an d&rsquo;&eacute;conomie en plus.
+  </div>
+
+  <div class="legend">
+    <span class="li"><span class="ld" style="background:#9ca3af"></span>Consommation</span>
+    <span class="li"><span class="ld" style="background:#d97706"></span>Auto A (sans pilotage)</span>
+    <span class="li"><span class="ld" style="background:#16a34a"></span>Auto B (avec pilotage)</span>
+    <span class="li"><span class="ld" style="background:#0f766e;opacity:.4"></span>Surplus A</span>
+    <span class="li"><span class="ld" style="background:#0f766e"></span>Surplus B</span>
+  </div>
+  <div class="cwrap" style="height:300px;"><canvas id="monthChart"></canvas></div>
+</div>
+
+<!-- PRESETS TABLE -->
+<div class="section">
+  <div class="stitle">Tableau comparatif par taille d&rsquo;installation</div>
+  <div style="overflow-x:auto;">
+  <table>
+    <thead>
+      <tr>
+        <th style="text-align:left;">Configuration</th>
+        <th>Panneaux</th>
+        <th>Production</th>
+        <th>Auto A</th>
+        <th>Suff. A</th>
+        <th>Eco A</th>
+        <th>Auto B</th>
+        <th>Suff. B</th>
+        <th>Eco B</th>
+        <th>Co&ucirc;t install.</th>
+        <th>Retour A</th>
+        <th>Retour B</th>
+      </tr>
+    </thead>
+    <tbody id="presetsBody"></tbody>
+  </table>
+  </div>
+  <p style="font-size:12px;color:var(--tx3);margin-top:8px;">Cliquer sur une ligne pour l&rsquo;appliquer.</p>
+</div>
+
+<div class="footer">
+  Rapport juin 2026 &middot; Autocalsol 2020 &middot; SSO 213&deg;/40&deg; &middot; Hauts-de-France &middot; Sans revente &middot;
+  Sc&eacute;nario A : coeff. autoconso 28 % &middot; Sc&eacute;nario B : coeff. autoconso 43 %
+</div>
+</div>
+
+<script>
+var MONTHS=["Jan","Fev","Mar","Avr","Mai","Jun","Jul","Aou","Sep","Oct","Nov","Dec"];
+var DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+
+// Consommation journalière (kWh/j) — profil chauffage élec, 8493 kWh/an
+var CONSO=[28.5,27.0,25.0,20.0,18.0,16.0,15.0,15.5,19.0,22.0,27.5,29.0];
+var CONSO_ANN=DAYS.reduce(function(s,d,i){return s+d*CONSO[i];},0);
+
+// Production par panneau par jour (kWh/panneau/jour) — calibré sur Autocalsol 6kWc=12 panneaux
+var PROD_6KWC=[178.1,238.7,469.5,638.6,626.7,646.3,671.4,573.4,509.4,369.3,230.8,171.6];
+var SSO_PP=PROD_6KWC.map(function(p,i){return p/DAYS[i]/12;});
+
+// Coefficients d'autoconsommation MENSUELS
+// Scénario A : sans pilotage — coïncidence faible, surtout été
+// Scénario B : avec pilotage — chauffe-eau + lave-linge décalés
+var COEFF_A=[0.18,0.20,0.25,0.30,0.30,0.30,0.30,0.30,0.28,0.25,0.20,0.18]; // moy ~26%
+var COEFF_B=[0.30,0.33,0.40,0.45,0.46,0.46,0.46,0.45,0.43,0.38,0.33,0.30]; // moy ~41%
+
+var nSSO=12;
+var tarifHP=0.27, tarifHC=0.17, abonnement=180;
+var monthChart=null;
+function computeMonthly(n, coeffs){
+  var result=[];
+  for(var i=0;i<12;i++){
+    var prod=Math.round(n*SSO_PP[i]*DAYS[i]);
+    var conso=Math.round(CONSO[i]*DAYS[i]);
+    var auto=Math.min(Math.round(prod*coeffs[i]), Math.min(prod, conso));
+    var inj=prod-auto;
+    result.push({prod:prod,conso:conso,inj:inj,auto:auto});
+  }
+  return result;
+}
+
+function computeAnnual(monthly){
+  return {
+    prodAnn:monthly.reduce(function(s,m){return s+m.prod;},0),
+    injAnn:monthly.reduce(function(s,m){return s+m.inj;},0),
+    autoAnn:monthly.reduce(function(s,m){return s+m.auto;},0)
+  };
+}
+
+function economie(autoAnn){ return Math.round(autoAnn*tarifHP); }
+
+function factureSansSolaire(){
+  return Math.round(CONSO_ANN*0.60*tarifHP+CONSO_ANN*0.40*tarifHC)+abonnement;
+}
+function factureAvecSolaire(autoAnn){
+  var restHP=Math.max(0,CONSO_ANN*0.60-autoAnn);
+  return Math.round(restHP*tarifHP+CONSO_ANN*0.40*tarifHC)+abonnement;
+}
+
+function fmt(n){return Math.round(n).toLocaleString("fr-FR");}
+function pct(a,b){return b>0?(a/b*100).toFixed(0)+'%':'0%';}
+
+function buildConfigSummary(){
+  document.getElementById("configSummary").innerHTML=
+    '<div class="cs-row"><span>Panneaux SSO</span><span>'+nSSO+' panneaux</span></div>'+
+    '<div class="cs-row"><span>Puissance install&eacute;e</span><span>'+(nSSO*0.5).toFixed(1)+' kWc</span></div>'+
+    '<div class="cs-row"><span>Orientation</span><span>213&deg; SSO &middot; 40&deg;</span></div>'+
+    '<div class="cs-row"><span>Co&ucirc;t estim&eacute; (500 &euro;/kWc)</span><span>'+fmt(nSSO*0.5*500)+' €</span></div>';
+  document.getElementById("resultTitle").textContent=nSSO+' panneaux ('+(nSSO*0.5).toFixed(1)+' kWc)';
+}
+
+function buildMetrics(){
+  var mA=computeMonthly(nSSO,COEFF_A), mB=computeMonthly(nSSO,COEFF_B);
+  var aA=computeAnnual(mA), aB=computeAnnual(mB);
+  var ecoA=economie(aA.autoAnn), ecoB=economie(aB.autoAnn);
+  var fA=factureAvecSolaire(aA.autoAnn), fB=factureAvecSolaire(aB.autoAnn);
+  var fsans=factureSansSolaire();
+
+  document.getElementById('autoA').innerHTML=fmt(aA.autoAnn)+' <span class="munit">kWh/an</span>';
+  document.getElementById('surplusA').innerHTML=fmt(aA.injAnn)+' <span class="munit">kWh/an</span>';
+  document.getElementById('suffA').innerHTML=pct(aA.autoAnn,CONSO_ANN)+' <span class="munit">de la conso</span>';
+  document.getElementById('ecoA').innerHTML=fmt(ecoA)+' <span class="munit">€/an</span>';
+  document.getElementById('factA').innerHTML=fmt(fA)+' <span class="munit">€/an</span><br><span style="font-size:11px;color:#92400e;">vs '+fmt(fsans)+' € sans solaire</span>';
+
+  document.getElementById('autoB').innerHTML=fmt(aB.autoAnn)+' <span class="munit">kWh/an</span>';
+  document.getElementById('surplusB').innerHTML=fmt(aB.injAnn)+' <span class="munit">kWh/an</span>';
+  document.getElementById('suffB').innerHTML=pct(aB.autoAnn,CONSO_ANN)+' <span class="munit">de la conso</span>';
+  document.getElementById('ecoB').innerHTML=fmt(ecoB)+' <span class="munit">€/an</span>';
+  document.getElementById('factB').innerHTML=fmt(fB)+' <span class="munit">€/an</span><br><span style="font-size:11px;color:#14532d;">vs '+fmt(fsans)+' € sans solaire</span>';
+
+  var gainKwh=aB.autoAnn-aA.autoAnn;
+  var gainE=ecoB-ecoA;
+  document.getElementById('gainLabel').textContent='+'+fmt(gainKwh);
+  document.getElementById('gainEco').textContent='+'+fmt(gainE);
+
+  var cout=nSSO*0.5*500;
+  document.getElementById('roiA').innerHTML=retour(cout,ecoA)+' <span class="munit">à 500 €/kWc</span>';
+  document.getElementById('roiB').innerHTML=retour(cout,ecoB)+' <span class="munit">à 500 €/kWc</span>';
+}
+
+function buildMonthChart(){
+  var mA=computeMonthly(nSSO,COEFF_A), mB=computeMonthly(nSSO,COEFF_B);
+  var autoA=mA.map(function(m){return m.auto;});
+  var injA=mA.map(function(m){return m.inj;});
+  var autoB=mB.map(function(m){return m.auto;});
+  var injB=mB.map(function(m){return m.inj;});
+  var consoM=mA.map(function(m){return m.conso;});
+  if(monthChart){monthChart.destroy;}
+  monthChart=new Chart(document.getElementById("monthChart"),{
+    type:"bar",
+    data:{
+      labels:MONTHS,
+      datasets:[
+        {type:"line",label:"Consommation",data:consoM,borderColor:"#9ca3af",borderWidth:2.5,pointRadius:3,fill:false,tension:0.3,order:0},
+        {label:"Auto A (sans pilotage)",data:autoA,backgroundColor:"#d97706",borderRadius:3,stack:"a",order:2},
+        {label:"Surplus A",data:injA,backgroundColor:"rgba(15,118,110,0.30)",borderRadius:3,stack:"a",order:2},
+        {label:"Auto B (avec pilotage)",data:autoB,backgroundColor:"#16a34a",borderRadius:3,stack:"b",order:1},
+        {label:"Surplus B",data:injB,backgroundColor:"rgba(15,118,110,0.80)",borderRadius:3,stack:"b",order:1},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:function(ctx){return ctx.dataset.label+": "+Math.round(ctx.raw)+" kWh";}}}
+      },
+      scales:{
+        x:{ticks:{font:{size:11},autoSkip:false},grid:{display:false}},
+        y:{ticks:{font:{size:11},callback:function(v){return v+" kWh";}},grid:{color:"#f0ede8"}}
+      }
+    }
+  });
+}
+
+function retour(cout, eco){
+  if(eco<=0) return "N/A";
+  return Math.round(cout/eco)+" ans";
+}
+
+function buildPresets(){
+  var presets=[
+    {label:"6 pnx (3 kWc)",n:6},
+    {label:"8 pnx (4 kWc)",n:8},
+    {label:"10 pnx (5 kWc)",n:10},
+    {label:"12 pnx (6 kWc) ★",n:12},
+    {label:"14 pnx (7 kWc)",n:14},
+    {label:"16 pnx (8 kWc)",n:16},
+    {label:"20 pnx (10 kWc)",n:20},
+  ];
+  var tbody=document.getElementById("presetsBody");
+  tbody.innerHTML="";
+  presets.forEach(function(p){
+    var mA=computeMonthly(p.n,COEFF_A), mB=computeMonthly(p.n,COEFF_B);
+    var aA=computeAnnual(mA), aB=computeAnnual(mB);
+    var tr=document.createElement("tr");
+    tr.innerHTML=
+      '<td>'+p.label+'</td>'+
+      '<td style="text-align:center;"><span class="tb tb-sso">SSO×'+p.n+'</span></td>'+
+      '<td>'+fmt(aA.prodAnn)+' kWh</td>'+
+      '<td class="td-a">'+fmt(aA.autoAnn)+' kWh</td>'+
+      '<td class="td-a">'+pct(aA.autoAnn,CONSO_ANN)+'</td>'+
+      '<td class="td-a">'+fmt(economie(aA.autoAnn))+' €</td>'+
+      '<td class="td-b">'+fmt(aB.autoAnn)+' kWh</td>'+
+      '<td class="td-b">'+pct(aB.autoAnn,CONSO_ANN)+'</td>'+
+      '<td class="td-b">'+fmt(economie(aB.autoAnn))+' €</td>'+
+      '<td style="font-weight:500;">'+fmt(p.n*0.5*500)+' €</td>'+
+      '<td style="color:var(--tx2);">'+retour(p.n*0.5*500,economie(aA.autoAnn))+'</td>'+
+      '<td style="color:var(--green);font-weight:500;">'+retour(p.n*0.5*500,economie(aB.autoAnn))+'</td>';
+    tr.onclick=function(){
+      nSSO=p.n;
+      document.getElementById("sSSO").value=nSSO;
+      document.getElementById("vSSO").textContent=nSSO;
+      update();
+    };
+    tbody.appendChild(tr);
+  });
+}
+
+function update(){
+  buildConfigSummary();
+  buildMetrics();
+  buildMonthChart();
+  buildPresets();
+}
+
+function bindSlider(id,valId,fmtFn,onchange){
+  var s=document.getElementById(id);
+  s.addEventListener("input",function(){
+    document.getElementById(valId).innerHTML=fmtFn(parseFloat(this.value));
+    onchange(parseFloat(this.value));
+    update();
+  });
+}
+
+bindSlider("sSSO","vSSO",function(v){return Math.round(v);},function(v){nSSO=Math.round(v);});
+bindSlider("sHP","vHP",function(v){return v.toFixed(2).replace(".",",")+" €";},function(v){tarifHP=v;});
+bindSlider("sHC","vHC",function(v){return v.toFixed(2).replace(".",",")+" €";},function(v){tarifHC=v;});
+bindSlider("sABO","vABO",function(v){return Math.round(v)+" €";},function(v){abonnement=Math.round(v);});
+
+update();
+</script>
+</body>
+</html>
